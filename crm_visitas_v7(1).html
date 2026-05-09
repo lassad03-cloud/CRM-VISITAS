@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Visitas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1A56DB;
+  --blue-d:#1348C0;
+  --blue-l:#EEF4FF;
+  --blue-m:#BFCFFE;
+  --green:#0E9F6E;
+  --green-l:#DEF7EC;
+  --amber:#D97706;
+  --amber-l:#FEF3C7;
+  --red:#E02424;
+  --red-l:#FDE8E8;
+  --gray-50:#F9FAFB;
+  --gray-100:#F3F4F6;
+  --gray-200:#E5E7EB;
+  --gray-300:#D1D5DB;
+  --gray-400:#9CA3AF;
+  --gray-500:#6B7280;
+  --gray-600:#4B5563;
+  --gray-700:#374151;
+  --gray-800:#1F2937;
+  --gray-900:#111827;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 12px rgba(0,0,0,.1),0 2px 4px rgba(0,0,0,.06);
+  --font:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+
+html,body{height:100%}
+body{font-family:var(--font);font-size:14px;color:var(--gray-900);background:#EBF0FA;min-height:100%;display:flex;flex-direction:column}
+
+/* ── RESPONSIVE SHELL ── */
+.shell{
+  width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  position:relative;
+  min-height:100vh;
+}
+
+/* Tablet+ : sidebar layout */
+@media(min-width:768px){
+  body{padding:0;flex-direction:row;align-items:stretch}
+  .shell{flex-direction:row;min-height:100vh}
+  .topbar{
+    width:240px;flex-shrink:0;flex-direction:column;align-items:flex-start;
+    padding:24px 16px 20px;height:100vh;position:sticky;top:0;
+    border-radius:0;overflow-y:auto;overflow-x:hidden;
+  }
+  .t-top{width:100%;margin-bottom:20px;flex-direction:column;align-items:flex-start;gap:12px}
+  .t-brand{width:100%}
+  .t-sync{align-self:flex-start;font-size:11px;padding:6px 12px}
+  .home-stats{grid-template-columns:1fr;gap:8px;width:100%;margin-bottom:0}
+  .stat-pill{text-align:left;display:flex;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;background:rgba(255,255,255,.12)}
+  .stat-pill .sv{font-size:22px}
+  .stat-pill .sl{font-size:11px}
+  .side-nav{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15)}
+  .side-nav .bb{flex-direction:row;justify-content:flex-start;padding:10px 12px;font-size:13px;font-weight:500;border-radius:10px;gap:10px;width:100%;color:rgba(255,255,255,.75);border:none;border-top:none}
+  .side-nav .bb::before{display:none}
+  .side-nav .bb:hover{background:rgba(255,255,255,.12);color:#fff}
+  .side-nav .bb.active{background:rgba(255,255,255,.2);color:#fff}
+  .bnav{display:none}
+  .pbar{display:none}
+  .errbanner{margin:0 0 12px}
+  .main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .content{flex:1;overflow-y:auto}
+  .pg-body{max-width:700px;margin:0 auto;padding:28px 32px}
+  .r2{grid-template-columns:1fr 1fr}
+  .metrics-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Desktop */
+@media(min-width:1100px){
+  .topbar{width:270px;padding:28px 20px 24px}
+  .pg-body{max-width:860px;padding:36px 48px}
+  .form-section{padding:24px}
+}
+
+/* Large desktop */
+@media(min-width:1400px){
+  .topbar{width:300px}
+  .pg-body{max-width:1000px}
+}
+
+/* ── TOPBAR ── */
+.topbar{background:linear-gradient(135deg,#1A56DB 0%,#2563EB 60%,#3B82F6 100%);padding:16px 20px 14px;flex-shrink:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.topbar::before{content:'';position:absolute;top:-30px;right:-20px;width:120px;height:120px;background:rgba(255,255,255,.07);border-radius:50%;pointer-events:none}
+.topbar::after{content:'';position:absolute;bottom:-40px;right:20px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%;pointer-events:none}
+.t-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:relative;z-index:1}
+.t-brand{display:flex;align-items:center;gap:10px}
+.t-logo{width:40px;height:40px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px)}
+.t-info .t-title{font-size:16px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-.01em}
+.t-info .t-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+.t-sync{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:7px 14px;color:#fff;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);transition:all .15s;backdrop-filter:blur(4px)}
+.t-sync:hover{background:rgba(255,255,255,.25)}
+
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
+.stat-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 8px;text-align:center;backdrop-filter:blur(4px)}
+.stat-pill .sv{font-size:22px;font-weight:700;color:#fff;line-height:1}
+.stat-pill .sl{font-size:10px;color:rgba(255,255,255,.7);margin-top:3px;font-weight:500}
+
+/* ── PROGRESS ── */
+.pbar{height:3px;background:rgba(26,86,219,.12);flex-shrink:0}
+.pfill{height:100%;background:#1A56DB;width:0%;transition:width .3s}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--gray-50)}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:4px}
+.page{display:none}.page.active{display:block}
+.pg-body{padding:16px}
+
+/* ── NAV ── */
+.bnav{background:#fff;border-top:1px solid var(--gray-200);display:grid;grid-template-columns:repeat(5,1fr);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0);position:sticky;bottom:0;z-index:10}
+.bb{padding:10px 4px 9px;border:none;background:transparent;color:var(--gray-400);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;font-family:var(--font);transition:all .15s;position:relative}
+.bb.active{color:var(--blue)}
+.bb.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--blue);border-radius:0 0 3px 3px}
+.side-nav{display:none}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+
+/* ── PAGE HEADER ── */
+.pg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pg-title{font-size:18px;font-weight:700;color:var(--gray-900);letter-spacing:-.02em}
+
+/* ── FORM FIELDS ── */
+.field-group{margin-bottom:14px}
+.field-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.field-label svg{color:var(--blue);flex-shrink:0}
+
+.field-input{width:100%;background:#fff;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;color:var(--gray-900);font-family:var(--font);outline:none;transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none}
+.field-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.field-input::placeholder{color:var(--gray-400)}
+textarea.field-input{resize:vertical;min-height:90px;line-height:1.6}
+select.field-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:36px}
+
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:13px 16px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;letter-spacing:-.01em}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(26,86,219,.3)}
+.btn-primary:hover{background:var(--blue-d);box-shadow:0 6px 16px rgba(26,86,219,.4);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-success{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(14,159,110,.3)}
+.btn-success:hover{background:#0A8A60;box-shadow:0 6px 16px rgba(14,159,110,.4);transform:translateY(-1px)}
+.btn-outline{padding:8px 14px;background:#fff;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--gray-700);display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.btn-sm{padding:7px 12px;font-size:12px;width:auto}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.b-ok{background:var(--green-l);color:var(--green)}
+.b-al{background:var(--amber-l);color:var(--amber)}
+.b-cr{background:var(--red-l);color:var(--red)}
+
+/* ── VISIT CARD ── */
+.vc{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:8px;box-shadow:var(--shadow-sm);transition:border-color .15s}
+.vc:hover{border-color:var(--blue-m)}
+.vh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0}
+.v-name{font-weight:600;font-size:14px;color:var(--gray-900)}
+.v-date{font-size:12px;color:var(--gray-500);margin-top:2px}
+.v-detail{font-size:12px;color:var(--gray-600);margin-top:8px;padding-top:8px;border-top:1px solid var(--gray-100);line-height:1.5}
+
+/* ── CLIENT ITEM ── */
+.ci{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--gray-100)}
+.ci:last-child{border-bottom:none}
+.av{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue-l),var(--blue-m));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--blue);flex-shrink:0;font-family:var(--mono)}
+
+/* ── METRICS ── */
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.mcard{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px 10px;text-align:center;box-shadow:var(--shadow-sm)}
+.mcard .mv{font-size:26px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.mcard .ml{font-size:11px;color:var(--gray-500);margin-top:4px;font-weight:500}
+.mcard .mi{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+
+/* ── SECTION FORM ── */
+.form-section{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:18px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.form-section-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--gray-100)}
+.fsh-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fsh-icon.blue{background:var(--blue-l)}
+.fsh-title{font-size:15px;font-weight:700;color:var(--gray-900);letter-spacing:-.01em}
+.fsh-sub{font-size:12px;color:var(--gray-500);margin-top:1px}
+
+/* ── FILTER BAR ── */
+.fbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.fbar .field-input{flex:1;min-width:80px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--gray-100);margin:14px 0}
+
+/* ── TOAST ── */
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--gray-900);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;z-index:99;box-shadow:var(--shadow-md)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── ERR BANNER ── */
+.errbanner{background:var(--red-l);border:1px solid #FCA5A5;border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--red);margin:12px 16px 0;display:none;align-items:center;gap:8px;font-weight:500}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 16px;color:var(--gray-400)}
+.empty svg{display:block;margin:0 auto 12px;opacity:.3}
+.empty p{font-size:13px}
+
+/* ── SPIN ── */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── CRITICAL BOX ── */
+.cb{border-left:3px solid var(--red);padding:10px 13px;background:var(--red-l);border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:8px}
+
+/* ── SUMMARY ROW ── */
+.sr{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--gray-100)}
+.sr:last-child{border-bottom:none}
+
+/* ── STATUS SELECTOR ── */
+.status-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.status-opt{padding:10px 6px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);text-align:center;cursor:pointer;font-size:11px;font-weight:600;transition:all .15s;line-height:1.4}
+.status-opt:hover{border-color:var(--gray-300)}
+.status-opt.s-ok{color:var(--green)}
+.status-opt.s-ok.sel{border-color:var(--green);background:var(--green-l)}
+.status-opt.s-al{color:var(--amber)}
+.status-opt.s-al.sel{border-color:var(--amber);background:var(--amber-l)}
+.status-opt.s-cr{color:var(--red)}
+.status-opt.s-cr.sel{border-color:var(--red);background:var(--red-l)}
+.status-opt .s-icon{font-size:18px;display:block;margin-bottom:3px}
+
+/* misc */
+.tag{font-size:11px;color:var(--gray-500);background:var(--gray-100);padding:2px 8px;border-radius:6px;font-weight:500;font-family:var(--mono)}
+.section-label{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+@media(min-width:768px){.modal-overlay{align-items:center}}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px 16px 32px;animation:slideUp .22s ease}
+@media(min-width:768px){.modal-box{border-radius:var(--radius-lg);max-width:500px;padding:28px 28px 28px;animation:fadeIn .18s ease}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.modal-close{width:32px;height:32px;border:none;background:var(--gray-100);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-600);transition:.15s}
+.modal-close:hover{background:var(--gray-200)}
+.btn-edit{border:none;background:none;cursor:pointer;color:var(--gray-400);padding:4px;line-height:0;border-radius:6px;transition:.15s}
+.btn-edit:hover{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="t-top">
+      <div class="t-brand">
+        <div class="t-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="t-info">
+          <div class="t-title">CRM Visitas</div>
+          <div class="t-sub" id="sub">carregando...</div>
+        </div>
+      </div>
+      <button class="t-sync" onclick="sync()" id="sbtn">
+        <span id="sic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
+        <span id="slbl">Sincronizar</span>
+      </button>
+    </div>
+    <div class="home-stats" id="top-stats">
+      <div class="stat-pill">
+        <div class="sv" id="hc">—</div>
+        <div class="sl">Clientes</div>
+      </div>
+      <div class="stat-pill">
+        <div class="sv" id="hv">—</div>
+        <div class="sl">Visitas/mês</div>
+      </div>
+      <div class="stat-pill">
+        <div class="sv" id="hcr" style="color:#FCA5A5">—</div>
+        <div class="sl">Críticos</div>
+      </div>
+    </div>
+    <!-- Side nav (visible tablet+) -->
+    <nav class="side-nav" id="side-nav">
+      <button class="bb active" id="sn-home" onclick="nav('home')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Início
+      </button>
+      <button class="bb" id="sn-clientes" onclick="nav('clientes')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clientes
+      </button>
+      <button class="bb" id="sn-visita" onclick="nav('visita')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Nova Visita
+      </button>
+      <button class="bb" id="sn-hist" onclick="nav('hist')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Histórico
+      </button>
+      <button class="bb" id="sn-rel" onclick="nav('rel')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Relatório
+      </button>
+    </nav>
+  </div>
+
+  <div class="pbar"><div class="pfill" id="pf"></div></div>
+
+  <div class="errbanner" id="errbanner">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="errmsg"></span>
+  </div>
+
+  <div class="main-area">
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="page active" id="pg-home">
+      <div class="pg-body">
+        <div class="card" style="margin-top:2px">
+          <div class="section-label">Visitas recentes</div>
+          <div id="home-list">
+            <div class="empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <p>Nenhuma visita registrada</p>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="nav('visita')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Registrar nova visita
+        </button>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="pg-clientes">
+      <div class="pg-body">
+        <div class="pg-head">
+          <span class="pg-title">Clientes</span>
+          <button class="btn-outline btn-sm" onclick="toggleFC()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo cliente
+          </button>
+        </div>
+
+        <div id="fc" style="display:none">
+          <div class="form-section">
+            <div class="form-section-head">
+              <div class="fsh-icon blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A56DB" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              </div>
+              <div>
+                <div class="fsh-title">Novo cliente</div>
+                <div class="fsh-sub">Preencha os dados abaixo</div>
+              </div>
+            </div>
+
+            <div class="r2">
+              <div class="field-group">
+                <div class="field-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8L2 7h20z"/></svg>
+                  Empresa
+                </div>
+                <input class="field-input" id="c-nome" type="text" placeholder="Ex: Transportes Silva Ltda">
+              </div>
+              <div class="field-group">
+                <div class="field-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  Responsável
+                </div>
+                <input class="field-input" id="c-resp" type="text" placeholder="Nome do contato">
+              </div>
+            </div>
+
+            <div class="r2">
+              <div class="field-group">
+                <div class="field-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.8 19.8 0 0 1 1.61 3.4 2 2 0 0 1 3.58 1.2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l1.32-1.32a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7a2 2 0 0 1 1.72 2.09z"/></svg>
+                  Telefone
+                </div>
+                <input class="field-input" id="c-tel" type="text" placeholder="(11) 99999-9999">
+              </div>
+              <div class="field-group">
+                <div class="field-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  Qtd. veículos
+                </div>
+                <input class="field-input" id="c-veic" type="number" min="0" placeholder="0">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Endereço
+              </div>
+              <input class="field-input" id="c-end" type="text" placeholder="Rua, número, cidade">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Observações
+              </div>
+              <textarea class="field-input" id="c-obs" placeholder="Informações adicionais sobre o cliente..."></textarea>
+            </div>
+
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" style="flex:1" onclick="salvarCliente()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Salvar no Sheets
+              </button>
+              <button class="btn-outline" onclick="toggleFC()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0 16px">
+          <div id="lista-c">
+            <div class="empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <p>Nenhum cliente cadastrado</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISITA -->
+    <div class="page" id="pg-visita">
+      <div class="pg-body">
+        <div class="pg-head"><span class="pg-title">Registrar visita</span></div>
+        <div class="form-section">
+          <div class="field-group">
+            <div class="field-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8L2 7h20z"/></svg>
+              Cliente
+            </div>
+            <select class="field-input" id="v-c"><option value="">Selecione o cliente...</option></select>
+          </div>
+
+          <div class="r2">
+            <div class="field-group">
+              <div class="field-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Data
+              </div>
+              <input class="field-input" id="v-d" type="date">
+            </div>
+            <div class="field-group">
+              <div class="field-label" style="opacity:0">—</div>
+              <!-- status hidden, controlled by selector below -->
+              <input type="hidden" id="v-s" value="ok">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Situação da visita
+            </div>
+            <div class="status-sel">
+              <div class="status-opt s-ok sel" onclick="selStatus('ok',this)">
+                <span class="s-icon">✅</span>Tudo ok
+              </div>
+              <div class="status-opt s-al" onclick="selStatus('alerta',this)">
+                <span class="s-icon">⚠️</span>Atenção
+              </div>
+              <div class="status-opt s-cr" onclick="selStatus('critico',this)">
+                <span class="s-icon">🔴</span>Crítico
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Problemas encontrados
+            </div>
+            <textarea class="field-input" id="v-p" placeholder="Descreva os problemas identificados na visita..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Ações / próximos passos
+            </div>
+            <textarea class="field-input" id="v-a" placeholder="O que foi feito ou será feito..."></textarea>
+          </div>
+
+          <button class="btn btn-primary" onclick="salvarVisita()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Salvar visita no Google Sheets
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="page" id="pg-hist">
+      <div class="pg-body">
+        <div class="pg-head"><span class="pg-title">Histórico</span></div>
+        <div class="form-section">
+          <div class="section-label" style="margin-bottom:12px">Filtros</div>
+          <div class="fbar">
+            <select class="field-input" id="f-c" style="flex:2"><option value="">Todos os clientes</option></select>
+            <select class="field-input" id="f-s" style="flex:1"><option value="">Todos status</option><option value="ok">✅ Ok</option><option value="alerta">⚠️ Atenção</option><option value="critico">🔴 Crítico</option></select>
+          </div>
+          <div class="fbar" style="align-items:flex-end">
+            <div style="flex:1">
+              <div style="font-size:11px;font-weight:600;color:var(--gray-500);margin-bottom:5px">De</div>
+              <input class="field-input" id="f-de" type="date">
+            </div>
+            <div style="flex:1">
+              <div style="font-size:11px;font-weight:600;color:var(--gray-500);margin-bottom:5px">Até</div>
+              <input class="field-input" id="f-at" type="date">
+            </div>
+            <button class="btn-outline" onclick="renderHist()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              Filtrar
+            </button>
+          </div>
+        </div>
+        <div id="hcount" style="font-size:12px;color:var(--gray-500);margin-bottom:8px;font-weight:500"></div>
+        <div id="hist-list">
+          <div class="empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <p>Nenhuma visita encontrada</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIO -->
+    <div class="page" id="pg-rel">
+      <div class="pg-body">
+        <div class="pg-head"><span class="pg-title">Relatório mensal</span></div>
+        <div class="form-section">
+          <div class="section-label" style="margin-bottom:12px">Período e filtros</div>
+          <div class="r2">
+            <div class="field-group">
+              <div class="field-label">Mês</div>
+              <select class="field-input" id="r-m">
+                <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Ano</div>
+              <input class="field-input" id="r-a" type="number" value="2025">
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Status</div>
+            <select class="field-input" id="r-fs"><option value="">Todos os status</option><option value="ok">✅ Somente ok</option><option value="alerta">⚠️ Somente atenção</option><option value="critico">🔴 Somente críticos</option></select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Cliente</div>
+            <select class="field-input" id="r-fc"><option value="">Todos os clientes</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="gerarRel()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Gerar relatório
+          </button>
+        </div>
+        <div id="rel-out"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- NAV -->
+  <div class="bnav">
+    <button class="bb active" id="bn-home" onclick="nav('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Início
+    </button>
+    <button class="bb" id="bn-clientes" onclick="nav('clientes')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clientes
+    </button>
+    <button class="bb" id="bn-visita" onclick="nav('visita')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Visita
+    </button>
+    <button class="bb" id="bn-hist" onclick="nav('hist')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Histórico
+    </button>
+    <button class="bb" id="bn-rel" onclick="nav('rel')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Relatório
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  </div><!-- /main-area -->
+</div>
+
+<!-- MODAL EDITAR CLIENTE -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">✏️ Editar cliente</span>
+      <button class="modal-close" onclick="fecharModal('modal-cliente')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="ec-id">
+    <div class="r2">
+      <div class="field-group">
+        <div class="field-label">Empresa</div>
+        <input class="field-input" id="ec-nome" type="text" placeholder="Nome da empresa">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Responsável</div>
+        <input class="field-input" id="ec-resp" type="text" placeholder="Nome do contato">
+      </div>
+    </div>
+    <div class="r2">
+      <div class="field-group">
+        <div class="field-label">Telefone</div>
+        <input class="field-input" id="ec-tel" type="text" placeholder="(11) 99999-9999">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Qtd. veículos</div>
+        <input class="field-input" id="ec-veic" type="number" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Endereço</div>
+      <input class="field-input" id="ec-end" type="text" placeholder="Endereço completo">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Observações</div>
+      <textarea class="field-input" id="ec-obs" placeholder="Observações gerais..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="salvarEdicaoCliente()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Salvar alterações
+    </button>
+  </div>
+</div>
+
+<!-- MODAL EDITAR VISITA -->
+<div class="modal-overlay" id="modal-visita">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">✏️ Editar visita</span>
+      <button class="modal-close" onclick="fecharModal('modal-visita')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="ev-id">
+    <div class="field-group">
+      <div class="field-label">Cliente</div>
+      <select class="field-input" id="ev-c"></select>
+    </div>
+    <div class="r2">
+      <div class="field-group">
+        <div class="field-label">Data</div>
+        <input class="field-input" id="ev-d" type="date">
+      </div>
+      <div style="flex:1"></div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Situação da visita</div>
+      <div class="status-sel">
+        <div class="status-opt s-ok" id="es-ok" onclick="selStatusEdit('ok')">
+          <span class="s-icon">✅</span>Tudo ok
+        </div>
+        <div class="status-opt s-al" id="es-alerta" onclick="selStatusEdit('alerta')">
+          <span class="s-icon">⚠️</span>Atenção
+        </div>
+        <div class="status-opt s-cr" id="es-critico" onclick="selStatusEdit('critico')">
+          <span class="s-icon">🔴</span>Crítico
+        </div>
+      </div>
+      <input type="hidden" id="ev-s" value="ok">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Problemas encontrados</div>
+      <textarea class="field-input" id="ev-p" placeholder="Descreva os problemas..."></textarea>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Ações / próximos passos</div>
+      <textarea class="field-input" id="ev-a" placeholder="O que foi feito ou será feito..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="salvarEdicaoVisita()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Salvar alterações
+    </button>
+  </div>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbz_s-xY--4wEqfKUuM_tY67tdcUiZDdQRG8p0xyyWJrzoXZf1C9QoKhtmQjtoEXQuF7rg/exec';
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let clientes=[],visitas=[];
+
+function prog(p){document.getElementById('pf').style.width=p+'%'}
+
+async function get(params){
+  const r=await fetch(API+'?'+new URLSearchParams(params).toString(),{method:'GET',redirect:'follow'});
+  const t=await r.text();
+  try{return JSON.parse(t);}catch(e){throw new Error('Resposta inválida');}
+}
+
+function showErr(msg){
+  const el=document.getElementById('errbanner');
+  document.getElementById('errmsg').textContent=msg;
+  el.style.display='flex';
+  setTimeout(()=>el.style.display='none',6000);
+}
+
+function toast(msg,dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function badge(s){
+  if(s==='ok') return '<span class="badge b-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Ok</span>';
+  if(s==='alerta') return '<span class="badge b-al">⚠️ Atenção</span>';
+  return '<span class="badge b-cr">🔴 Crítico</span>';
+}
+
+function nC(id){const c=clientes.find(c=>String(c.id)===String(id));return c?c.nome:'—';}
+function ini(n){return(n||'?').split(' ').slice(0,2).map(p=>p[0]||'').join('').toUpperCase();}
+
+function selStatus(val,el){
+  document.getElementById('v-s').value=val;
+  document.querySelectorAll('.status-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function nav(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('active');
+  const bn=document.getElementById('bn-'+pg);
+  if(bn)bn.classList.add('active');
+  const sn=document.getElementById('sn-'+pg);
+  if(sn)sn.classList.add('active');
+  if(pg==='home')renderHome();
+  if(pg==='clientes')renderC();
+  if(pg==='visita')initV();
+  if(pg==='hist'){initHist();renderHist();}
+  if(pg==='rel')initRel();
+}
+
+function toggleFC(){
+  const f=document.getElementById('fc');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+
+async function sync(){
+  document.getElementById('sic').innerHTML='<span class="spin"></span>';
+  document.getElementById('slbl').textContent='Sincronizando';
+  document.getElementById('sub').textContent='conectando...';
+  prog(25);
+  try{
+    const d=await get({action:'listarTudo'});
+    if(d.ok){
+      clientes=d.clientes||[];visitas=d.visitas||[];
+      prog(100);setTimeout(()=>prog(0),500);
+      document.getElementById('sic').innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      document.getElementById('slbl').textContent='Sincronizado';
+      document.getElementById('sub').textContent=clientes.length+' clientes · '+visitas.length+' visitas';
+      renderHome();
+    }else throw new Error(d.error||'Erro');
+  }catch(e){
+    prog(0);
+    document.getElementById('sic').innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>';
+    document.getElementById('slbl').textContent='Erro';
+    document.getElementById('sub').textContent='falha na conexão';
+    showErr('Não foi possível conectar ao Google Sheets. Tente novamente.');
+  }
+}
+
+function renderHome(){
+  const mes=new Date().getMonth(),ano=new Date().getFullYear();
+  const vm=visitas.filter(v=>{const d=new Date(v.data);return d.getMonth()===mes&&d.getFullYear()===ano;});
+  document.getElementById('hc').textContent=clientes.length;
+  document.getElementById('hv').textContent=vm.length;
+  document.getElementById('hcr').textContent=vm.filter(v=>v.status==='critico').length;
+  const rec=[...visitas].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
+  const el=document.getElementById('home-list');
+  if(!rec.length){el.innerHTML='<div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:0 auto 12px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><p>Nenhuma visita registrada</p></div>';return;}
+  el.innerHTML=rec.map(v=>`<div class="vc"><div class="vh"><div><div class="v-name">${nC(v.clienteId)}</div><div class="v-date">${v.data}</div></div>${badge(v.status)}</div>${v.problema?`<div class="v-detail">${v.problema.slice(0,80)}${v.problema.length>80?'…':''}</div>`:''}</div>`).join('');
+}
+
+function renderC(){
+  const el=document.getElementById('lista-c');
+  if(!clientes.length){el.innerHTML='<div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:0 auto 12px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>Nenhum cliente cadastrado</p></div>';return;}
+  el.innerHTML=clientes.map(c=>`<div class="ci"><div class="av">${ini(c.nome)}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${c.nome}</div><div style="font-size:12px;color:var(--gray-500);margin-top:2px">${c.resp?c.resp+' · ':''}${c.tel||''}</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${c.veic?`<span class="tag">${c.veic} veíc.</span>`:''}<button class="btn-edit" onclick="abrirEditarCliente('${c.id}')" aria-label="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="excluirC('${c.id}')" style="border:none;background:none;cursor:pointer;color:var(--gray-400);padding:4px;line-height:0;border-radius:6px;transition:.15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--gray-400)'" aria-label="Excluir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></div>`).join('');
+}
+
+async function salvarCliente(){
+  const nome=document.getElementById('c-nome').value.trim();
+  if(!nome){toast('⚠️ Informe o nome do cliente');return;}
+  const c={id:Date.now(),nome,resp:document.getElementById('c-resp').value.trim(),tel:document.getElementById('c-tel').value.trim(),veic:document.getElementById('c-veic').value,end:document.getElementById('c-end').value.trim(),obs:document.getElementById('c-obs').value.trim(),data:new Date().toISOString().slice(0,10)};
+  prog(40);
+  try{
+    const d=await get({action:'salvarCliente',data:encodeURIComponent(JSON.stringify(c))});
+    if(d.ok){
+      clientes.push(c);
+      ['c-nome','c-resp','c-tel','c-veic','c-end','c-obs'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('fc').style.display='none';
+      renderC();prog(100);setTimeout(()=>prog(0),400);
+      document.getElementById('sub').textContent=clientes.length+' clientes · '+visitas.length+' visitas';
+      toast('✅ Cliente salvo no Google Sheets!');
+    }else throw new Error(d.error);
+  }catch(e){prog(0);showErr('Erro ao salvar cliente: '+e.message);}
+}
+
+async function excluirC(id){
+  if(!confirm('Remover este cliente?'))return;
+  prog(40);
+  try{
+    const d=await get({action:'excluirCliente',id});
+    if(d.ok){clientes=clientes.filter(c=>String(c.id)!==String(id));renderC();prog(100);setTimeout(()=>prog(0),400);toast('Cliente removido');}
+    else throw new Error(d.error);
+  }catch(e){prog(0);showErr('Erro: '+e.message);}
+}
+
+function initV(){
+  document.getElementById('v-c').innerHTML='<option value="">Selecione o cliente...</option>'+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+  document.getElementById('v-d').value=new Date().toISOString().slice(0,10);
+  document.getElementById('v-s').value='ok';
+  document.querySelectorAll('.status-opt').forEach(o=>o.classList.remove('sel'));
+  document.querySelector('.status-opt.s-ok').classList.add('sel');
+}
+
+async function salvarVisita(){
+  const cid=document.getElementById('v-c').value;
+  const data=document.getElementById('v-d').value;
+  if(!cid){toast('⚠️ Selecione um cliente');return;}
+  if(!data){toast('⚠️ Informe a data');return;}
+  const v={id:Date.now(),clienteId:cid,data,status:document.getElementById('v-s').value,problema:document.getElementById('v-p').value.trim(),acao:document.getElementById('v-a').value.trim()};
+  prog(40);
+  try{
+    const d=await get({action:'salvarVisita',data:encodeURIComponent(JSON.stringify(v))});
+    if(d.ok){
+      visitas.push(v);
+      ['v-p','v-a'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('v-c').value='';document.getElementById('v-s').value='ok';
+      prog(100);setTimeout(()=>prog(0),400);
+      document.getElementById('sub').textContent=clientes.length+' clientes · '+visitas.length+' visitas';
+      toast('✅ Visita salva no Google Sheets!');
+      nav('home');
+    }else throw new Error(d.error);
+  }catch(e){prog(0);showErr('Erro ao salvar visita: '+e.message);}
+}
+
+function initHist(){
+  document.getElementById('f-c').innerHTML='<option value="">Todos os clientes</option>'+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+}
+
+function renderHist(){
+  let lista=[...visitas].sort((a,b)=>b.data.localeCompare(a.data));
+  const fc=document.getElementById('f-c').value,fs=document.getElementById('f-s').value,fde=document.getElementById('f-de').value,fat=document.getElementById('f-at').value;
+  if(fc)lista=lista.filter(v=>String(v.clienteId)===fc);
+  if(fs)lista=lista.filter(v=>v.status===fs);
+  if(fde)lista=lista.filter(v=>v.data>=fde);
+  if(fat)lista=lista.filter(v=>v.data<=fat);
+  document.getElementById('hcount').textContent=lista.length+' visita'+(lista.length!==1?'s':'')+' encontrada'+(lista.length!==1?'s':'');
+  const el=document.getElementById('hist-list');
+  if(!lista.length){el.innerHTML='<div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:0 auto 12px"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><p>Nenhuma visita com esses filtros</p></div>';return;}
+  el.innerHTML=lista.map(v=>`<div class="vc"><div class="vh"><div><div class="v-name">${nC(v.clienteId)}</div><div class="v-date">${v.data}</div></div><div style="display:flex;align-items:center;gap:6px">${badge(v.status)}<button class="btn-edit" onclick="abrirEditarVisita('${v.id}')" aria-label="Editar visita"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></div></div>${v.problema?`<div class="v-detail"><strong>Problema:</strong> ${v.problema}</div>`:''} ${v.acao?`<div style="font-size:12px;color:var(--gray-600);margin-top:4px"><strong>Ação:</strong> ${v.acao}</div>`:''}</div>`).join('');
+}
+
+function initRel(){
+  const n=new Date();
+  document.getElementById('r-m').value=n.getMonth();
+  document.getElementById('r-a').value=n.getFullYear();
+  document.getElementById('r-fc').innerHTML='<option value="">Todos os clientes</option>'+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+}
+
+function gerarRel(){
+  const mes=parseInt(document.getElementById('r-m').value),ano=parseInt(document.getElementById('r-a').value);
+  const fst=document.getElementById('r-fs').value,fcl=document.getElementById('r-fc').value;
+  let vm=visitas.filter(v=>{const d=new Date(v.data);return d.getMonth()===mes&&d.getFullYear()===ano;});
+  if(fst)vm=vm.filter(v=>v.status===fst);
+  if(fcl)vm=vm.filter(v=>String(v.clienteId)===fcl);
+  const el=document.getElementById('rel-out');
+  if(!vm.length){el.innerHTML=`<div class="card"><div class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:0 auto 12px"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><p>Sem visitas em ${MESES[mes]} ${ano}</p></div></div>`;return;}
+  const ok=vm.filter(v=>v.status==='ok').length,al=vm.filter(v=>v.status==='alerta').length,cr=vm.filter(v=>v.status==='critico').length;
+  const uni=[...new Set(vm.map(v=>String(v.clienteId)))];
+  const pct=p=>Math.round(p/vm.length*100);
+  const porC=uni.map(cid=>{const vs=vm.filter(v=>String(v.clienteId)===cid);const ult=vs.sort((a,b)=>b.data.localeCompare(a.data))[0];return{nome:nC(cid),qtd:vs.length,ult};}).sort((a,b)=>b.qtd-a.qtd);
+  el.innerHTML=`<div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div style="font-size:16px;font-weight:700;letter-spacing:-.01em">${MESES[mes]} ${ano}</div>
+        <div style="font-size:12px;color:var(--gray-500);margin-top:2px">${uni.length} clientes · ${vm.length} visitas</div>
+      </div>
+      <button class="btn-outline btn-sm" onclick="sendPrompt('Gere um resumo executivo do relatório comercial de ${MESES[mes]} ${ano}: ${vm.length} visitas, ${uni.length} clientes, ${ok} ok, ${al} atenção, ${cr} críticos. Sugira prioridades.')">Resumo IA ↗</button>
+    </div>
+    <div class="metrics-grid">
+      <div class="mcard"><div class="mv">${vm.length}</div><div class="ml">Visitas</div></div>
+      <div class="mcard"><div class="mv">${uni.length}</div><div class="ml">Clientes</div></div>
+      <div class="mcard"><div class="mv" style="color:var(--red)">${cr}</div><div class="ml">Críticos</div></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:12px;background:var(--gray-50);border-radius:var(--radius-sm);margin-bottom:14px">
+      <span class="badge b-ok">✅ Ok: ${ok} (${pct(ok)}%)</span>
+      <span class="badge b-al">⚠️ Atenção: ${al} (${pct(al)}%)</span>
+      <span class="badge b-cr">🔴 Crítico: ${cr} (${pct(cr)}%)</span>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label" style="margin-bottom:10px">Por cliente</div>
+    ${porC.map(r=>`<div class="sr"><div><div style="font-size:14px;font-weight:600">${r.nome}</div><div style="font-size:12px;color:var(--gray-500)">${r.qtd} visita${r.qtd>1?'s':''} · última: ${r.ult.data}</div></div>${badge(r.ult.status)}</div>`).join('')}
+    ${cr>0?`<div class="divider"></div><div class="section-label" style="color:var(--red);margin-bottom:10px">Casos críticos</div>${vm.filter(v=>v.status==='critico').map(v=>`<div class="cb"><div style="font-weight:600;font-size:13px;color:var(--red)">${nC(v.clienteId)} — ${v.data}</div>${v.problema?`<div style="font-size:12px;color:var(--gray-700);margin-top:3px">${v.problema}</div>`:''}${v.acao?`<div style="font-size:12px;color:var(--amber);margin-top:3px"><strong>Ação:</strong> ${v.acao}</div>`:''}</div>`).join('')}`:''}
+  </div>`;
+}
+
+// ── MODAL ──
+function abrirModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function fecharModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)fecharModal(m.id);}));
+
+// ── EDITAR CLIENTE ──
+function abrirEditarCliente(id){
+  const c=clientes.find(c=>String(c.id)===String(id));
+  if(!c)return;
+  document.getElementById('ec-id').value=c.id;
+  document.getElementById('ec-nome').value=c.nome||'';
+  document.getElementById('ec-resp').value=c.resp||'';
+  document.getElementById('ec-tel').value=c.tel||'';
+  document.getElementById('ec-veic').value=c.veic||'';
+  document.getElementById('ec-end').value=c.end||'';
+  document.getElementById('ec-obs').value=c.obs||'';
+  abrirModal('modal-cliente');
+}
+
+async function salvarEdicaoCliente(){
+  const id=document.getElementById('ec-id').value;
+  const nome=document.getElementById('ec-nome').value.trim();
+  if(!nome){toast('⚠️ Informe o nome do cliente');return;}
+  const idx=clientes.findIndex(c=>String(c.id)===String(id));
+  if(idx===-1)return;
+  const c={...clientes[idx],nome,resp:document.getElementById('ec-resp').value.trim(),tel:document.getElementById('ec-tel').value.trim(),veic:document.getElementById('ec-veic').value,end:document.getElementById('ec-end').value.trim(),obs:document.getElementById('ec-obs').value.trim()};
+  prog(40);
+  try{
+    const d=await get({action:'editarCliente',data:encodeURIComponent(JSON.stringify(c))});
+    if(d.ok){
+      clientes[idx]=c;
+      fecharModal('modal-cliente');
+      renderC();prog(100);setTimeout(()=>prog(0),400);
+      toast('✅ Cliente atualizado!');
+    }else throw new Error(d.error);
+  }catch(e){prog(0);showErr('Erro ao editar cliente: '+e.message);}
+}
+
+// ── EDITAR VISITA ──
+function selStatusEdit(val){
+  document.getElementById('ev-s').value=val;
+  ['ok','alerta','critico'].forEach(s=>{
+    const el=document.getElementById('es-'+s);
+    el.classList.remove('sel');
+  });
+  document.getElementById('es-'+val).classList.add('sel');
+}
+
+function abrirEditarVisita(id){
+  const v=visitas.find(v=>String(v.id)===String(id));
+  if(!v)return;
+  document.getElementById('ev-id').value=v.id;
+  // Populate client select
+  const sel=document.getElementById('ev-c');
+  sel.innerHTML=clientes.map(c=>`<option value="${c.id}"${String(c.id)===String(v.clienteId)?' selected':''}>${c.nome}</option>`).join('');
+  document.getElementById('ev-d').value=v.data||'';
+  document.getElementById('ev-p').value=v.problema||'';
+  document.getElementById('ev-a').value=v.acao||'';
+  selStatusEdit(v.status||'ok');
+  abrirModal('modal-visita');
+}
+
+async function salvarEdicaoVisita(){
+  const id=document.getElementById('ev-id').value;
+  const cid=document.getElementById('ev-c').value;
+  const data=document.getElementById('ev-d').value;
+  if(!cid){toast('⚠️ Selecione um cliente');return;}
+  if(!data){toast('⚠️ Informe a data');return;}
+  const idx=visitas.findIndex(v=>String(v.id)===String(id));
+  if(idx===-1)return;
+  const v={...visitas[idx],clienteId:cid,data,status:document.getElementById('ev-s').value,problema:document.getElementById('ev-p').value.trim(),acao:document.getElementById('ev-a').value.trim()};
+  prog(40);
+  try{
+    const d=await get({action:'editarVisita',data:encodeURIComponent(JSON.stringify(v))});
+    if(d.ok){
+      visitas[idx]=v;
+      fecharModal('modal-visita');
+      renderHist();renderHome();
+      prog(100);setTimeout(()=>prog(0),400);
+      toast('✅ Visita atualizada!');
+    }else throw new Error(d.error);
+  }catch(e){prog(0);showErr('Erro ao editar visita: '+e.message);}
+}
+
+sync();
+</script>
+</body>
+</html>
